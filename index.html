@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Holy Molly · Puls — Aceeași bătaie</title>
+<meta name="description" content="Joc muzical pe «Puls» de Holy Molly: două mâini sau doi jucători, aceeași bătaie.">
+<meta name="theme-color" content="#0e0e0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puls">
+<meta property="og:title" content="Holy Molly · Puls — Aceeași bătaie">
+<meta property="og:description" content="Simți același puls? Joc muzical pentru două mâini sau doi jucători.">
+<meta property="og:image" content="og.jpg">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="icon" type="image/png" href="icona-192.png">
+<style>
+@font-face{font-family:Mono;font-weight:400;src:url(fonts/space-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Mono;font-weight:400;src:url(fonts/space-mono-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Mono;font-weight:700;src:url(fonts/space-mono-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Mono;font-weight:700;src:url(fonts/space-mono-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Anton;src:url(fonts/anton-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+:root{--red:#e3262b;--paper:#ebe8e2;--ink:#111;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0e0e0e;overflow:hidden;overscroll-behavior:none}
+body{font-family:Mono,ui-monospace,monospace;color:var(--paper);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#stage{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);overflow:hidden;background:#0e0e0e}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;pointer-events:none}
+#ui *{pointer-events:auto}
+#ui .np,#ui .np *{pointer-events:none}
+.hidden{display:none!important}
+#safe{position:absolute;visibility:hidden;padding-top:var(--sat);padding-bottom:var(--sab)}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:0;top:0;width:390px;height:100%;transition:opacity .4s;pointer-events:none}
+#hud>*{pointer-events:none}
+#hud #pauza{pointer-events:auto}
+.chip{position:absolute;font-weight:700;font-size:12px;letter-spacing:.08em;padding:5px 9px;border-radius:3px;white-space:nowrap}
+#hL{left:14px;color:var(--paper);border:1.5px solid rgba(235,232,226,.6);background:rgba(18,18,18,.55)}
+#hR{right:62px;color:var(--ink);border:1.5px solid rgba(17,17,17,.6);background:rgba(235,232,226,.6)}
+#hS{left:195px;transform:translateX(-50%);background:var(--red);color:#fff;font-size:12.5px}
+#sec{position:absolute;left:195px;transform:translateX(-50%);font-size:11px;letter-spacing:.35em;font-weight:700;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap}
+#ahead{position:absolute;left:195px;transform:translateX(-50%);width:180px;height:8px;border:1.5px solid #fff;box-shadow:0 0 0 1.5px #111;background:#111}
+#ahead i{position:absolute;left:0;top:0;bottom:0;background:var(--paper);transition:width .3s}
+#aheadT{position:absolute;left:195px;transform:translateX(-50%);font-size:10px;font-weight:700;text-shadow:0 0 4px #000;white-space:nowrap}
+#pauza{position:absolute;right:14px;width:38px;height:38px;border-radius:50%;border:2px solid #111;background:rgba(235,232,226,.75);cursor:pointer;padding:0}
+#pauza:before,#pauza:after{content:'';position:absolute;top:11px;width:4px;height:12px;background:#111}
+#pauza:before{left:12px}#pauza:after{right:12px}
+#vers{position:absolute;left:3%;right:3%;text-align:center;font-size:12.5px;letter-spacing:.03em;font-style:italic;color:var(--paper);transition:opacity .25s;line-height:1.75}
+#vers span{background:rgba(17,17,17,.8);padding:3px 9px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ems{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;font-size:9px;letter-spacing:.12em;padding:2px 8px;border-radius:3px;background:rgba(17,17,17,.55);color:rgba(235,232,226,.85);white-space:nowrap;text-decoration:none}
+
+/* ---------- panels ---------- */
+.panel{position:absolute;left:0;width:390px;padding:0 18px}
+.btn{display:block;width:100%;border:0;border-radius:3px;font-family:Anton,Impact,sans-serif;font-size:21px;letter-spacing:.06em;padding:11px 0 10px;cursor:pointer;text-align:center;text-decoration:none;line-height:1.15}
+.btn small{display:block;font-family:Mono;font-size:10px;letter-spacing:.14em;font-weight:700;opacity:.85;margin-top:2px}
+.b-red{background:var(--red);color:#fff;box-shadow:0 0 0 2px #111}
+.b-paper{background:var(--paper);color:var(--ink);box-shadow:0 0 0 2px #111}
+.b-ink{background:#111;color:var(--paper);box-shadow:0 0 0 1.5px rgba(235,232,226,.4)}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.mini{border:1.5px solid rgba(235,232,226,.45);background:rgba(17,17,17,.6);color:var(--paper);font-family:Mono;font-weight:700;font-size:10px;letter-spacing:.1em;padding:8px 2px;border-radius:3px;cursor:pointer;text-align:center}
+.mini.on{border-color:var(--red)}
+#titlu .kick{font-size:11px;letter-spacing:.3em;font-weight:700;text-align:center;color:var(--paper)}
+#titlu h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:44px;letter-spacing:.02em;line-height:1;margin:16px 0 2px;text-align:center;color:#fff}
+#titlu .sub{text-align:center;font-size:12px;font-style:italic;color:rgba(235,232,226,.8);margin-bottom:14px}
+#titlu .btn+.btn{margin-top:10px}
+#incarca{text-align:center;font-size:11px;letter-spacing:.2em;font-weight:700;color:rgba(235,232,226,.75);margin-top:8px;min-height:15px}
+
+.card{position:absolute;left:16px;right:16px;background:var(--paper);color:var(--ink);border-radius:4px;padding:14px 14px 12px;box-shadow:0 0 0 2px #111}
+.card h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;letter-spacing:.02em;line-height:1;margin:0}
+.card p{font-size:12px;line-height:1.5;margin:8px 0}
+.card .btn{font-size:18px;padding:9px 0 8px;margin-top:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tile{padding:8px;border-radius:3px}
+.tile.k{background:#121212;color:var(--paper)}
+.tile.p{border:2px solid #111;padding:6px 8px}
+.tile .l{font-size:10px;letter-spacing:.12em;font-weight:700}
+.tile .v{font-family:Anton,Impact,sans-serif;font-size:30px;line-height:1.15}
+.tile .d{font-size:10px}
+.syncbar{margin-top:8px;background:var(--red);color:#fff;padding:7px 9px;border-radius:3px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.syncbar span:first-child{font-size:11px;font-weight:700;letter-spacing:.08em}
+.syncbar span:last-child{font-family:Anton,Impact,sans-serif;font-size:24px;white-space:nowrap}
+.verdict{font-size:11.5px;margin-top:8px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.l-sp{background:#1DB954;color:#06150b;box-shadow:0 0 0 2px #111}
+.l-yt{background:#e1251b;color:#fff;box-shadow:0 0 0 2px #111}
+.ov{position:absolute;left:0;top:0;width:390px;background:rgba(10,10,10,.82)}
+.ov .card{top:50%;transform:translateY(-50%)}
+.calib{font-family:Anton,Impact,sans-serif;font-size:40px;text-align:center;margin:6px 0}
+.dots{display:flex;gap:5px;justify-content:center;margin:8px 0}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid #111}
+.dots i.on{background:var(--red);border-color:var(--red)}
+.pm{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center}
+.pm .btn{margin:0}
+#tapcal{height:110px;border:2px dashed #111;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;letter-spacing:.12em;margin-top:8px;cursor:pointer;touch-action:none}
+#tapcal.flash{background:#111;color:var(--paper)}
+#rot{position:fixed;inset:0;background:#0e0e0e;color:var(--paper);display:none;align-items:center;justify-content:center;text-align:center;font-family:Anton,Impact,sans-serif;font-size:26px;letter-spacing:.04em;z-index:9;padding:20px}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){#rot{display:flex}}
+</style>
+</head>
+<body>
+<div id="safe"></div>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="ui">
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="hL" class="chip np">RITM S · —</div>
+      <div id="hR" class="chip np">RITM D · —</div>
+      <button id="pauza" aria-label="Pauză"></button>
+      <div id="hS" class="chip np">SINCRONIE MÂINI —</div>
+      <div id="sec" class="np"></div>
+      <div id="ahead" class="np hidden"><i style="width:50%"></i></div>
+      <div id="aheadT" class="np hidden"></div>
+      <div id="vers" class="np" style="opacity:0"><span id="versT"></span></div>
+    </div>
+
+    <!-- TITLU -->
+    <div id="titlu" class="panel">
+      <h1>ACEEAȘI BĂTAIE</h1>
+      <div class="sub">Simți același puls?</div>
+      <button class="btn b-red" id="b1">1 JUCĂTOR<small>DOUĂ MÂINI</small></button>
+      <button class="btn b-paper" id="b2">2 JUCĂTORI<small>UN SINGUR TELEFON</small></button>
+      <div class="row">
+        <button class="mini" id="bAj">CUM SE JOACĂ</button>
+        <button class="mini" id="bSync">SINCRONIZARE</button>
+        <button class="mini" id="bVers">VERSURI: DA</button>
+      </div>
+      <div id="incarca">SE ÎNCARCĂ…</div>
+    </div>
+
+    <!-- REZULTATE -->
+    <div id="final" class="panel hidden" style="padding:0">
+      <div class="card" id="fCard">
+        <h2>ACEEAȘI BĂTAIE?</h2>
+        <div class="tiles">
+          <div class="tile k"><div class="l" id="fL1">STÂNGA</div><div class="v" id="fL2">—</div><div class="d" id="fL3"></div></div>
+          <div class="tile p"><div class="l" id="fR1">DREAPTA</div><div class="v" id="fR2">—</div><div class="d" id="fR3"></div></div>
+        </div>
+        <div class="syncbar"><span id="fS1">SINCRONIE MÂINI</span><span id="fS2">—</span></div>
+        <div class="verdict" id="fV"></div>
+        <div class="links" style="margin-top:4px">
+          <a class="btn l-sp" id="lSp" target="_blank" rel="noopener">SPOTIFY</a>
+          <a class="btn l-yt" id="lYt" target="_blank" rel="noopener">YOUTUBE</a>
+        </div>
+        <button class="btn b-ink" id="fDin" style="color:#ebe8e2">JOACĂ DIN NOU</button>
+        <button class="mini" id="fMen" style="width:100%;margin-top:8px;background:transparent;color:#111;border-color:rgba(17,17,17,.4)">MENIU</button>
+      </div>
+    </div>
+
+    <!-- AJUTOR -->
+    <div id="ajutor" class="ov hidden">
+      <div class="card">
+        <h2>CUM SE JOACĂ</h2>
+        <p>Notele coboară din inimă pe cele două linii. Atinge cercul de jos <b>exact pe bătaie</b>: degetul stâng pe partea neagră, degetul drept pe partea albă.</p>
+        <p><b style="color:#e3262b">Notele roșii</b> se ating cu ambele degete deodată. Jocul măsoară cât de fidel urmezi ritmul și cât de sincron bat cele două mâini.</p>
+        <p>Notele lungi se țin apăsat până la capăt (inspiră… expiră).</p>
+        <p><b>2 jucători:</b> puneți telefonul între voi. Jucătorul 1 atinge partea neagră, jucătorul 2 partea albă. Amândoi aveți aceleași note: vedeți cine e mai fidel ritmului și cât de sincron bateți împreună.</p>
+        <p style="font-size:11px;opacity:.75">Pe calculator: tastele F și J (sau săgețile).</p>
+        <button class="btn b-ink" id="ajOk" style="color:#ebe8e2">AM ÎNȚELES</button>
+      </div>
+    </div>
+
+    <!-- SINCRONIZARE -->
+    <div id="sincro" class="ov hidden">
+      <div class="card">
+        <h2>SINCRONIZARE AUDIO</h2>
+        <p>Dacă folosești căști Bluetooth sau boxe, sunetul poate întârzia. Apasă «TEST» și atinge zona de mai jos pe fiecare clic. Folosește aceleași căști ca la joc.</p>
+        <div class="dots" id="sDots"></div>
+        <div id="tapcal">ATINGE AICI PE CLIC</div>
+        <div class="calib" id="sVal">+0 ms</div>
+        <div class="pm"><button class="btn b-paper" id="sMin">−</button><button class="btn b-red" id="sTest">TEST</button><button class="btn b-paper" id="sPlus">+</button></div>
+        <button class="btn b-ink" id="sOk" style="color:#ebe8e2">GATA</button>
+      </div>
+    </div>
+
+    <!-- PAUZĂ -->
+    <div id="pauzaOv" class="ov hidden">
+      <div class="card">
+        <h2>PAUZĂ</h2>
+        <button class="btn b-red" id="pCont">CONTINUĂ</button>
+        <button class="btn b-paper" id="pRe">DE LA ÎNCEPUT</button>
+        <button class="btn b-ink" id="pMen" style="color:#ebe8e2">MENIU</button>
+      </div>
+    </div>
+
+    <a class="ems" id="ems" href="https://www.europemultimediaservice.com" target="_blank" rel="noopener">© EMS – WWW.EUROPEMULTIMEDIASERVICE.COM</a>
+  </div>
+</div>
+<div id="rot">Ține telefonul vertical</div>
+<script src="nivell.js"></script>
+<script src="joc.js"></script>
+</body>
+</html>
